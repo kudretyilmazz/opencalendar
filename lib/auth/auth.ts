@@ -136,6 +136,10 @@ export function createAuth({ db, env, sendEmail }: AuthDeps) {
         sendEmail({ to: user.email, template: "verify-email", props: { name: user.name, url } }),
     },
     socialProviders,
+    // A failed OAuth callback (a disabled account, an address that can't be linked, a state this
+    // browser didn't start) redirects here with `?error=<code>`; the sign-in page turns the code
+    // into a fixed message. Better Auth's own error page sends production users to `/?error=`.
+    onAPIError: { errorURL: "/login" },
     rateLimit: {
       enabled: true,
       storage: "database",

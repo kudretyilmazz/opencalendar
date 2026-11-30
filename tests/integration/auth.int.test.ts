@@ -178,6 +178,22 @@ describe("magic link (AUTH-002)", () => {
   });
 });
 
+describe("OAuth callback errors (AUTH-003)", () => {
+  it("sends a failed callback to the sign-in page with an error code, not to Better Auth's error page", async () => {
+    const { auth } = testAuth(db);
+    // A callback this browser didn't start (no state cookie), e.g. opened in another browser.
+    const callback = await auth.handler(new Request("http://localhost:3000/api/auth/callback/google?code=abc&state=xyz"));
+    expect(callback.status).toBe(302);
+    const location = new URL(callback.headers.get("location") ?? "", "http://localhost:3000");
+    expect(location.pathname).toBe("/login");
+    expect(location.searchParams.get("error")).toMatch(/^state_/);
+
+    const errorPage = await auth.handler(new Request("http://localhost:3000/api/auth/error?error=access_denied"));
+    expect(errorPage.status).toBe(302);
+    expect(errorPage.headers.get("location")).toBe("/login?error=access_denied");
+  });
+});
+
 describe("rate limiting and lockout (AUTH-004)", () => {
   it("locks the account after repeated failures, even with the right password", async () => {
     const { auth } = testAuth(db);

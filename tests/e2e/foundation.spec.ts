@@ -101,6 +101,21 @@ test("magic link sign-in (AUTH-002)", async ({ page }) => {
   await expect(page).toHaveURL(/\/dashboard/);
 });
 
+test("a failed provider sign-in lands on the sign-in page with a fixed message (AUTH-003)", async ({ page }) => {
+  const otherError = "Sign-in didn't complete. Please try again.";
+  // A provider callback this browser didn't start, e.g. one opened in another browser.
+  await page.goto("/api/auth/callback/google?code=abc&state=xyz");
+  await expect(page).toHaveURL(/\/login\?error=state_/);
+  await expect(page.getByRole("alert").filter({ hasText: otherError })).toBeVisible();
+
+  // Known codes get their own text; nothing from the URL is shown.
+  await page.goto("/login?error=account_not_linked&error_description=Injected%20text");
+  await expect(page.getByRole("alert").filter({ hasText: "couldn't be joined to this sign-in" })).toBeVisible();
+  await expect(page.getByText("Injected text")).toHaveCount(0);
+  await page.goto("/login?error=constructor");
+  await expect(page.getByRole("alert").filter({ hasText: otherError })).toBeVisible();
+});
+
 test("password reset (AUTH-001)", async ({ page }) => {
   const email = uniqueEmail("pat");
   await signUp(page, email);

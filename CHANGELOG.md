@@ -8,6 +8,12 @@ image and restart"; migrations run automatically (see
 
 ## [Unreleased]
 
+### Fixed
+- A Google or Microsoft sign-in that fails at the callback (for example a disabled account, or an
+  address that already has an account and can't be joined to this sign-in) now returns to the
+  sign-in page with a message. Before, it ended on Better Auth's error page, or in production on
+  the home page without any message.
+
 ## [1.3.1] - 2026-11-04
 
 ### Fixed
