@@ -10,6 +10,8 @@ Set up your account and publish your booking page in a few minutes.
 
 Some instances are invite-only or have sign-ups turned off. In that case the sign-up page says **Sign-ups are closed**. On an invite-only instance, ask a team on it to invite your email address; then open the sign-in page, choose **Sign in with an email link instead**, enter the invited address and click **Email me a sign-in link** — the link creates your account.
 
+If your organization signs you in through its own login (single sign-on), the sign-in and sign-up pages show a **Sign in with …** button first. Click it and sign in there: the first time, it creates your account, even when sign-ups are otherwise closed. Some instances offer only that button.
+
 ## Verify your email
 
 After signing up with email and password you see **Check your email**. Open the email and click the verification link (it expires in 24 hours). You can't sign in with your password until your email is verified.
@@ -22,6 +24,7 @@ On the sign-in page, enter your **Email** and **Password** and click **Sign in**
 
 - Click **Sign in with an email link instead** and then **Email me a sign-in link**. The link expires in 15 minutes.
 - Click **Forgot your password?** to get a reset link by email. It expires in 60 minutes.
+- Click **Continue with Google**, **Continue with Microsoft** or **Sign in with …** (single sign-on) when your instance offers them. If that sign-in doesn't complete, you come back to the sign-in page with a message saying why.
 
 ## Publish your booking page
 
@@ -75,6 +78,8 @@ Once your email is verified and you have a username, the event type is bookable 
 ### Change your password
 
 There is no password change screen yet. Sign out, click **Forgot your password?** on the sign-in page and follow the emailed link. Resetting your password signs you out everywhere.
+
+If your instance signs you in only through single sign-on, it has no password for you: change your password where your organization signs you in.
 
 ### Delete your account
 

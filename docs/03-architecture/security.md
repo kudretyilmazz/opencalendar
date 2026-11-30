@@ -2,7 +2,7 @@
 
 Threat model, authentication and authorization rules, and the controls OpenCalendar relies on.
 
-Last updated: 2026-09-28
+Last updated: 2026-11-30
 
 Motivation: in January 2026 an AI-driven scanner found three chained **access-control bugs** in
 Cal.com Cloud, and Cal.com cited AI-accelerated vulnerability discovery when it closed its source
@@ -30,11 +30,24 @@ compromised end-user devices.
 ## Authentication
 
 - Better Auth ([ADR-0004](../adr/0004-auth-better-auth.md)): email + password (min 10 chars;
-  no breached-password check yet), magic link, Google/Microsoft OAuth; SSO in M6.
+  no breached-password check yet), magic link, Google/Microsoft OAuth, and single sign-on through
+  one OpenID Connect provider ([ADR-0008](../adr/0008-single-sign-on-generic-oidc.md)); no SAML yet.
+- OIDC sign-in (AUTH-007): authorization code flow with PKCE (S256), `state` and a nonce; the ID
+  token's signature (provider JWKS from discovery), issuer and audience are verified, and the
+  provider is not offered until discovery yields them. ID tokens posted directly to
+  `/sign-in/social` are refused for this provider. People from the provider may create accounts
+  whatever the sign-up mode. Account linking (all OAuth providers): a first OAuth sign-in joins an
+  existing account only when the provider asserts `email_verified` and the local address is
+  verified; no provider is "trusted" to skip that, so linking is as good as the provider's
+  `email_verified`. With `OIDC_ONLY`, every password, email-link and other-provider endpoint
+  answers `403 OIDC_ONLY` and verification links no longer sign in
+  (`tests/integration/oidc.int.test.ts`).
+- A failed OAuth callback redirects to `/login?error=<code>` (`onAPIError.errorURL`); the page
+  shows a fixed text per known code and never the provider's `error_description`.
 - Database sessions, cookie `HttpOnly; Secure; SameSite=Lax`; a session ends after 7 days
   without use (each day of use extends it). All sessions are revoked on password reset; a
   session list with "sign out everywhere" in settings is planned (not in 1.0).
-- Sign-in OAuth tokens (Google/Microsoft login) are stored encrypted (`encryptOAuthTokens`).
+- Sign-in OAuth tokens (Google/Microsoft/OIDC login) are stored encrypted (`encryptOAuthTokens`).
 - Login and magic-link requests rate limited per IP and per email; generic responses
   ("if an account exists ...") to prevent enumeration.
 - Optional TOTP 2FA (Better Auth plugin) in M6; required for instance admins when enabled.

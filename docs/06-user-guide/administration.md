@@ -3,7 +3,7 @@
 Instance administrators customize how OpenCalendar looks and who can use it. Open **Administration**
 in the sidebar (under **Instance**); only administrators see it.
 
-**Last updated:** 2026-10-01
+**Last updated:** 2026-11-30
 
 ## Who is an administrator
 
@@ -77,7 +77,10 @@ Two rules keep the instance manageable:
 ## Platform
 
 - **Who can create an account**: **Server default** follows the `SIGNUP_MODE` environment variable;
-  the other choices override it. The first account can always be created.
+  the other choices override it. The first account can always be created, and people who sign in
+  through the instance's single sign-on provider always get an account. Single sign-on is set up in
+  the server environment (`OIDC_*` variables), not here; see
+  [Self-hosting](../03-architecture/self-hosting.md#single-sign-on-oidc).
 - **Hide "Continue with Google/Microsoft"** hides a configured sign-in button. To turn a provider off
   completely, remove its credentials from the server environment.
 - **Home page headline and text**, and a **sign-in notice** shown above the sign-in and sign-up forms.

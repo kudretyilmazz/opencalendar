@@ -2,7 +2,7 @@
 
 The libraries and tools OpenCalendar is built on, why each was chosen, and what else was considered.
 
-Last updated: 2026-09-28
+Last updated: 2026-11-30
 
 Guiding constraints: **one app, one image, one database** ([ADR-0003](../adr/0003-self-host-first-single-app.md)),
 typed data end to end, and runtime configuration so a self-hoster never rebuilds the image.
@@ -21,7 +21,7 @@ See [system-overview.md](./system-overview.md) for how the pieces fit together.
 | Database | PostgreSQL 16 | Range types, exclusion constraints, advisory locks, also hosts the job queue | MySQL, SQLite |
 | ORM / migrations | Drizzle ORM + drizzle-kit | SQL-like, typed, no codegen engine; custom SQL migrations for exclusion constraints | Prisma, Kysely |
 | Validation | Zod | One schema for env, forms, API bodies and OpenAPI | Valibot, ArkType |
-| Auth | Better Auth (Drizzle adapter) | Email+password, magic link, Google/Microsoft, SSO plugin, DB sessions | Auth.js v5, Lucia, Keycloak |
+| Auth | Better Auth (Drizzle adapter) | Email+password, magic link, Google/Microsoft, OIDC single sign-on (generic OAuth plugin), DB sessions | Auth.js v5, Lucia, Keycloak |
 | Jobs | pg-boss | Durable delayed jobs, retries with backoff, cron, dead letter; Postgres only | BullMQ + Redis, Graphile Worker, Trigger.dev |
 | Email | Nodemailer (SMTP) + React Email | Any SMTP server; typed, previewable templates | Resend/Postmark SDKs (optional adapters later) |
 | ICS | `ics` library | Generate VEVENT for invites and CalDAV writes | Hand-written iCal strings |

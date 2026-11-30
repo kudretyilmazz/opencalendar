@@ -236,12 +236,13 @@ NFRs carry no MoSCoW priority, so the Priority column shows `NFR`.
 
 ---
 
-## Beyond M4: instance administration (M6)
+## Beyond M4: enterprise-lite (M6)
 
 | ID | Priority | Requirement | Status | Implementation | Tests |
 |---|---|---|---|---|---|
 | ADM-009 | Must | Instance admin area: list, search, disable and delete users; change the sign-up mode | Done (deviation: job queue health and integration configuration status are not shown yet) | `app/(dashboard)/admin/*`, `features/admin-users/*`, `lib/auth/policy.ts` (`checkAdminAction`), `features/instance/schemas.ts` (`platformSchema`) | `lib/auth/policy.test.ts`; `tests/integration/admin-users.int.test.ts`; `tests/integration/auth.int.test.ts` "lets the admin's sign-up mode override SIGNUP_MODE"; `admin.spec.ts` |
 | ADM-011 | Should | Branding and white-label: app name, logo, favicon, brand color, removing "Powered by" from pages and emails | Done (deviation: per-team logos are still URLs, not uploads) | `features/instance/*`, `app/api/branding/[kind]/route.ts`, `components/brand/logo.tsx`, `components/source-footer.tsx`, `app/(site)/about/page.tsx`, `lib/email/templates.tsx` | `features/instance/**/*.test.ts`; `lib/email/templates.test.tsx`; `tests/integration/instance-settings.int.test.ts`; `admin.spec.ts` |
+| AUTH-007 | Should | OIDC and SAML 2.0 SSO, JIT provisioning, mapping email domains to teams, optionally disabling password login | Partial (done: sign-in through one OIDC provider, configured by the operator in the environment rather than the admin area; JIT provisioning; disabling password, email-link and Google/Microsoft sign-in with `OIDC_ONLY`, instance-wide rather than per SSO domain. Missing: SAML 2.0, more than one provider, mapping email domains to teams) | `lib/auth/oidc.ts`, `lib/auth/auth.ts` (`genericOAuth` provider, `OIDC_ONLY` in `hooks.before`), `lib/auth/policy.ts` (`decideSignup` with `singleSignOn`), `lib/env.ts` (`OIDC_*`), `app/(auth)/login/page.tsx`, `app/(auth)/signup/page.tsx`, `features/auth/components/auth-forms.tsx`; [ADR-0008](../adr/0008-single-sign-on-generic-oidc.md) | `lib/auth/oidc.test.ts`; `lib/auth/policy.test.ts` "lets people from the single sign-on provider in, whatever the mode"; `lib/env.test.ts` "single sign-on (AUTH-007)"; `features/auth/server/queries.test.ts`; `lib/email/templates.test.tsx` "tells invitees how to join"; `tests/integration/oidc.int.test.ts` (a fake OIDC provider: PKCE and nonce, JIT provisioning, linking only on verified addresses, ID tokens with a foreign signature, issuer, audience or nonce, disabled accounts, `OIDC_ONLY` refusals). No E2E: CI runs no OIDC provider. |
 
 ## Gaps
 
@@ -260,6 +261,9 @@ verified with contract tests and fakes only; CalDAV was verified against a real 
 Every Should and Could is `Done` or `Done (deviation)`. Clauses without a dedicated automated
 test: EVT-017 (lock booker time zone), BKG-014 (`duration`/`date` prefill), TEAM-005 (bookings
 outside the round-robin window are ignored).
+
+Beyond M4, AUTH-007 is `Partial`: SAML 2.0, more than one provider and mapping email domains to
+teams are missing.
 
 ### Deviations
 

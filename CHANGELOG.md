@@ -8,11 +8,29 @@ image and restart"; migrations run automatically (see
 
 ## [Unreleased]
 
+### Added
+- **Single sign-on through an OpenID Connect provider** (AUTH-007): set `OIDC_ISSUER`,
+  `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` (optionally `OIDC_NAME` and `OIDC_SCOPES`) and register
+  `{APP_URL}/api/auth/callback/oidc` at the provider. A **Sign in with {OIDC_NAME}** button comes
+  first on the sign-in and sign-up pages. Discovery, PKCE, nonce and ID-token signature checks are
+  built in. People from the provider can create an account whatever the sign-up mode; the first
+  account still becomes the administrator. A first sign-in joins an existing account with the
+  same address only when the provider marks the address verified and the existing account's
+  address is verified too.
+- `OIDC_ONLY=true` makes the provider the only way in: the sign-in and sign-up pages show just its
+  button, and password sign-in and sign-up, email sign-in links, password resets and changes and
+  Google/Microsoft sign-in are refused. Team invitation emails then tell people to sign in through
+  the provider.
+
 ### Fixed
 - A Google or Microsoft sign-in that fails at the callback (for example a disabled account, or an
   address that already has an account and can't be joined to this sign-in) now returns to the
   sign-in page with a message. Before, it ended on Better Auth's error page, or in production on
   the home page without any message.
+
+### Upgrading
+- No migrations. Single sign-on stays off until the `OIDC_*` variables are set
+  ([self-hosting](docs/03-architecture/self-hosting.md#single-sign-on-oidc)).
 
 ## [1.3.1] - 2026-11-04
 
