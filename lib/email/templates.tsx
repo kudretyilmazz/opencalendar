@@ -316,7 +316,11 @@ function build(input: EmailTemplateInput, b: EmailBranding): { subject: string; 
             branding={b}
             preview={`Join ${input.props.teamName}`}
             heading={`Join ${input.props.teamName}`}
-            intro={`${input.props.inviterName} invited you to join ${input.props.teamName} as ${input.props.role === "member" ? "a member" : `an ${input.props.role}`}. Sign in with this email address to accept or decline — new here? Use “Email me a sign-in link” on the sign-in page with this address to create your account.`}
+            intro={`${input.props.inviterName} invited you to join ${input.props.teamName} as ${input.props.role === "member" ? "a member" : `an ${input.props.role}`}. ${
+              input.props.signInWith
+                ? `Sign in with ${input.props.signInWith}, using this email address, to accept or decline. Signing in the first time creates your account.`
+                : "Sign in with this email address to accept or decline — new here? Use “Email me a sign-in link” on the sign-in page with this address to create your account."
+            }`}
             cta="View invitation"
             url={input.props.url}
             note="The invitation expires in 14 days."

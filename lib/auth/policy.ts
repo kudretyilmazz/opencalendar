@@ -10,10 +10,20 @@ export type SignupDecision =
   | { allowed: true; role: UserRole }
   | { allowed: false; reason: "SIGNUP_DISABLED" | "INVITE_REQUIRED" };
 
-/** `invited`: the address has a pending, unexpired team invitation (TEAM-002). */
-export function decideSignup(input: { mode: SignupMode; existingUserCount: number; invited?: boolean }): SignupDecision {
+/**
+ * `invited`: the address has a pending, unexpired team invitation (TEAM-002).
+ * `singleSignOn`: the person arrives through the instance's OIDC provider (AUTH-007). The
+ * identity provider decides who exists, so the sign-up mode does not apply to them.
+ */
+export function decideSignup(input: {
+  mode: SignupMode;
+  existingUserCount: number;
+  invited?: boolean;
+  singleSignOn?: boolean;
+}): SignupDecision {
   // First-run bootstrap: the very first account becomes the instance admin regardless of mode.
   if (input.existingUserCount === 0) return { allowed: true, role: "admin" };
+  if (input.singleSignOn) return { allowed: true, role: "user" };
   switch (input.mode) {
     case "open":
       return { allowed: true, role: "user" };

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { LoginForm } from "@/features/auth/components/auth-forms";
 import { getDb } from "@/db/client";
-import { visibleSocialProviders } from "@/features/auth/server/queries";
+import { singleSignOn, visibleSocialProviders } from "@/features/auth/server/queries";
 import { getSession } from "@/lib/auth/session";
 import { getEnv } from "@/lib/env";
 import { safeRedirectPath } from "@/lib/security/redirect";
@@ -37,6 +37,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const session = await getSession();
   // A disabled user's leftover session must not bounce between /login and requireUser().
   if (session && !session.user.disabledAt) redirect(next);
+  const env = getEnv();
   // Own keys only: `?error=constructor` must not pick up Object.prototype members.
   const error = typeof params.error === "string" ? (Object.hasOwn(ERRORS, params.error) ? ERRORS[params.error] : OTHER_ERROR) : null;
   const notice = params.reset
@@ -51,7 +52,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <AlertDescription>{notice.text}</AlertDescription>
         </Alert>
       )}
-      <LoginForm providers={await visibleSocialProviders(getDb(), getEnv())} next={next} />
+      <LoginForm providers={await visibleSocialProviders(getDb(), env)} sso={singleSignOn(env)} emailSignIn={!env.OIDC_ONLY} next={next} />
     </div>
   );
 }

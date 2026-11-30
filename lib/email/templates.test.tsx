@@ -29,6 +29,15 @@ describe("renderEmail", () => {
     expect(email.text).toMatch(/15 minutes/);
   });
 
+  it("tells invitees how to join: an email link, or the identity provider with OIDC_ONLY (TEAM-002, AUTH-007)", async () => {
+    const props = { inviterName: "Ada", teamName: "Sales", role: "member" as const, url: "https://x.test/teams" };
+    const byLink = await renderEmail({ template: "team-invitation", props });
+    expect(byLink.text).toContain("Email me a sign-in link");
+    const bySso = await renderEmail({ template: "team-invitation", props: { ...props, signInWith: "Acme ID" } });
+    expect(bySso.text).toContain("Sign in with Acme ID, using this email address");
+    expect(bySso.text).not.toContain("Email me a sign-in link");
+  });
+
   it("renders the integration-error email with a reconnect link", async () => {
     const email = await renderEmail({
       template: "integration-error",

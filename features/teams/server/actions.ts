@@ -100,7 +100,14 @@ export async function inviteMemberAction(teamId: string, _prev: ActionState, for
     const email = sealEmail(cipherFromEnv(env), {
       to: parsed.data.email,
       template: "team-invitation",
-      props: { teamName: invite.teamName, inviterName: invite.inviterName, role: parsed.data.role, url: `${env.APP_URL}/teams` },
+      props: {
+        teamName: invite.teamName,
+        inviterName: invite.inviterName,
+        role: parsed.data.role,
+        url: `${env.APP_URL}/teams`,
+        // OIDC_ONLY: invited people join through the identity provider, not an email link.
+        ...(env.OIDC_ONLY && env.oidc && { signInWith: env.oidc.name }),
+      },
     });
     await enqueue("emailSend", email);
   }, `Invitation sent to ${parsed.data.email}.`);

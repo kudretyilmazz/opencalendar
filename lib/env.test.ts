@@ -94,6 +94,55 @@ describe("parseEnv", () => {
     });
   });
 
+  describe("single sign-on (AUTH-007)", () => {
+    const oidc = { OIDC_ISSUER: "https://id.example.com/", OIDC_CLIENT_ID: "client", OIDC_CLIENT_SECRET: "secret" };
+
+    it("is off unless issuer, client id and secret are all set", () => {
+      expect(parseEnv(base).oidc).toBeNull();
+      expect(parseEnv(base).OIDC_ONLY).toBe(false);
+      for (const missing of Object.keys(oidc)) {
+        expect(parseEnv({ ...base, ...oidc, [missing]: "" }).oidc).toBeNull();
+      }
+    });
+
+    it("applies defaults and strips the issuer's trailing slash", () => {
+      expect(parseEnv({ ...base, ...oidc }).oidc).toEqual({
+        issuer: "https://id.example.com",
+        clientId: "client",
+        clientSecret: "secret",
+        name: "Single sign-on",
+        scopes: ["openid", "email", "profile"],
+      });
+    });
+
+    it("takes a button label and space-separated scopes", () => {
+      const env = parseEnv({ ...base, ...oidc, OIDC_NAME: " Acme ID ", OIDC_SCOPES: " openid  email\tgroups openid " });
+      expect(env.oidc).toMatchObject({ name: "Acme ID", scopes: ["openid", "email", "groups"] });
+    });
+
+    it("rejects scopes without openid, and an issuer that isn't an http(s) URL", () => {
+      expect(() => parseEnv({ ...base, ...oidc, OIDC_SCOPES: "email profile" })).toThrow(/OIDC_SCOPES must include openid/);
+      expect(() => parseEnv({ ...base, ...oidc, OIDC_ISSUER: "id.example.com" })).toThrow(/OIDC_ISSUER/);
+      expect(() => parseEnv({ ...base, ...oidc, OIDC_ISSUER: "ftp://id.example.com" })).toThrow(/OIDC_ISSUER must be an http\(s\) URL/);
+    });
+
+    it("requires https for the issuer in production only", () => {
+      const prodKey = Buffer.from(Array.from({ length: 32 }, (_, i) => i)).toString("base64");
+      const prod = { ...base, NODE_ENV: "production", ENCRYPTION_KEY: prodKey };
+      expect(() => parseEnv({ ...prod, ...oidc, OIDC_ISSUER: "http://id.example.com" })).toThrow(/OIDC_ISSUER must use https/);
+      expect(parseEnv({ ...prod, ...oidc }).oidc?.issuer).toBe("https://id.example.com");
+      expect(parseEnv({ ...base, ...oidc, OIDC_ISSUER: "http://localhost:8080/realms/dev" }).oidc?.issuer).toBe("http://localhost:8080/realms/dev");
+    });
+
+    it("parses OIDC_ONLY, and refuses it without a configured provider", () => {
+      expect(parseEnv({ ...base, ...oidc, OIDC_ONLY: "true" }).OIDC_ONLY).toBe(true);
+      expect(parseEnv({ ...base, OIDC_ONLY: "false" }).OIDC_ONLY).toBe(false);
+      expect(() => parseEnv({ ...base, OIDC_ONLY: "true" })).toThrow(/OIDC_ONLY needs OIDC_ISSUER, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET/);
+      expect(() => parseEnv({ ...base, ...oidc, OIDC_CLIENT_SECRET: "", OIDC_ONLY: "1" })).toThrow(/OIDC_ONLY/);
+      expect(() => parseEnv({ ...base, ...oidc, OIDC_ONLY: "yes" })).toThrow(/OIDC_ONLY/);
+    });
+  });
+
   it("rejects an unknown signup mode", () => {
     expect(() => parseEnv({ ...base, SIGNUP_MODE: "sometimes" })).toThrow(/SIGNUP_MODE/);
   });

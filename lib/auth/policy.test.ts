@@ -30,6 +30,21 @@ describe("decideSignup", () => {
     expect(decideSignup({ mode: "invite_only", existingUserCount: 1, invited: true })).toEqual({ allowed: true, role: "user" });
     expect(decideSignup({ mode: "disabled", existingUserCount: 1, invited: true })).toMatchObject({ allowed: false });
   });
+
+  it("lets people from the single sign-on provider in, whatever the mode (AUTH-007)", () => {
+    for (const mode of ["open", "invite_only", "disabled"] as const) {
+      expect(decideSignup({ mode, existingUserCount: 5, singleSignOn: true })).toEqual({ allowed: true, role: "user" });
+    }
+  });
+
+  it("still makes the first account admin when it comes through single sign-on", () => {
+    expect(decideSignup({ mode: "disabled", existingUserCount: 0, singleSignOn: true })).toEqual({ allowed: true, role: "admin" });
+  });
+
+  it("applies the mode as before when the person does not come through single sign-on", () => {
+    expect(decideSignup({ mode: "disabled", existingUserCount: 1, singleSignOn: false })).toEqual({ allowed: false, reason: "SIGNUP_DISABLED" });
+    expect(decideSignup({ mode: "invite_only", existingUserCount: 1, singleSignOn: false })).toEqual({ allowed: false, reason: "INVITE_REQUIRED" });
+  });
 });
 
 describe("evaluateLockout", () => {
